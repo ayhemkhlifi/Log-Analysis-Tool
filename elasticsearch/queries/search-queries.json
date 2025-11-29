@@ -1,0 +1,571 @@
+# Elasticsearch Query Examples
+# These queries can be executed in Kibana Dev Tools or via API
+
+# ============================================
+# 1. SEARCH QUERIES
+# ============================================
+
+# Search for error logs in the last 24 hours
+GET /logs-*/_search
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-24h"
+            }
+          }
+        },
+        {
+          "match": {
+            "log_level": "ERROR"
+          }
+        }
+      ]
+    }
+  },
+  "size": 100,
+  "sort": [
+    {
+      "@timestamp": {
+        "order": "desc"
+      }
+    }
+  ]
+}
+
+# Search for specific user activity
+GET /logs-*/_search
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "log_data.userId": "1001"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-1h"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+# Search for slow API responses (>2 seconds)
+GET /logs-nginx-access-*/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "response_time": {
+              "gte": 2.0
+            }
+          }
+        },
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-24h"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sort": [
+    {
+      "response_time": {
+        "order": "desc"
+      }
+    }
+  ]
+}
+
+# Search for 5xx errors
+GET /logs-nginx-access-*/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "response_code": {
+              "gte": 500,
+              "lt": 600
+            }
+          }
+        },
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-1h"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+# Search for failed login attempts
+GET /logs-*/_search
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "component": "AuthService"
+          }
+        },
+        {
+          "match": {
+            "log_level": "ERROR"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-1h"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+# Full-text search across all logs
+GET /logs-*/_search
+{
+  "query": {
+    "multi_match": {
+      "query": "connection timeout",
+      "fields": ["message", "log_message", "error_message"],
+      "type": "best_fields"
+    }
+  }
+}
+
+# Search by GeoIP location
+GET /logs-nginx-access-*/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "geoip.country_code2": "CN"
+          }
+        },
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-24h"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
+# ============================================
+# 2. AGGREGATION QUERIES
+# ============================================
+
+# Count logs by severity level
+GET /logs-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-24h"
+      }
+    }
+  },
+  "aggs": {
+    "severity_distribution": {
+      "terms": {
+        "field": "severity",
+        "size": 10
+      }
+    }
+  }
+}
+
+# Error rate over time (hourly buckets)
+GET /logs-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-7d"
+      }
+    }
+  },
+  "aggs": {
+    "error_timeline": {
+      "date_histogram": {
+        "field": "@timestamp",
+        "calendar_interval": "1h"
+      },
+      "aggs": {
+        "error_count": {
+          "filter": {
+            "term": {
+              "log_level": "ERROR"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+# Top error-prone components
+GET /logs-application-*/_search
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "term": {
+            "log_level": "ERROR"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-24h"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "error_by_component": {
+      "terms": {
+        "field": "component",
+        "size": 20,
+        "order": {
+          "_count": "desc"
+        }
+      }
+    }
+  }
+}
+
+# Average response time by API endpoint
+GET /logs-nginx-access-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-24h"
+      }
+    }
+  },
+  "aggs": {
+    "response_time_by_endpoint": {
+      "terms": {
+        "field": "request_path",
+        "size": 50
+      },
+      "aggs": {
+        "avg_response_time": {
+          "avg": {
+            "field": "response_time"
+          }
+        },
+        "max_response_time": {
+          "max": {
+            "field": "response_time"
+          }
+        },
+        "percentiles_response_time": {
+          "percentiles": {
+            "field": "response_time",
+            "percents": [50, 95, 99]
+          }
+        }
+      }
+    }
+  }
+}
+
+# HTTP status code distribution
+GET /logs-nginx-access-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-24h"
+      }
+    }
+  },
+  "aggs": {
+    "status_codes": {
+      "histogram": {
+        "field": "response_code",
+        "interval": 100,
+        "min_doc_count": 1
+      }
+    }
+  }
+}
+
+# Top IP addresses by request count
+GET /logs-nginx-access-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-1h"
+      }
+    }
+  },
+  "aggs": {
+    "top_ips": {
+      "terms": {
+        "field": "client_ip",
+        "size": 20,
+        "order": {
+          "_count": "desc"
+        }
+      },
+      "aggs": {
+        "unique_endpoints": {
+          "cardinality": {
+            "field": "request_path"
+          }
+        }
+      }
+    }
+  }
+}
+
+# Geographic distribution of requests
+GET /logs-nginx-access-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-24h"
+      }
+    }
+  },
+  "aggs": {
+    "countries": {
+      "terms": {
+        "field": "geoip.country_name",
+        "size": 50
+      },
+      "aggs": {
+        "cities": {
+          "terms": {
+            "field": "geoip.city_name",
+            "size": 10
+          }
+        }
+      }
+    }
+  }
+}
+
+# Exception types frequency
+GET /logs-errors-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-7d"
+      }
+    }
+  },
+  "aggs": {
+    "exception_types": {
+      "terms": {
+        "field": "exception_type",
+        "size": 30
+      },
+      "aggs": {
+        "daily_trend": {
+          "date_histogram": {
+            "field": "@timestamp",
+            "calendar_interval": "1d"
+          }
+        }
+      }
+    }
+  }
+}
+
+# User agent analysis
+GET /logs-nginx-access-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-24h"
+      }
+    }
+  },
+  "aggs": {
+    "browser": {
+      "terms": {
+        "field": "ua.name",
+        "size": 20
+      }
+    },
+    "os": {
+      "terms": {
+        "field": "ua.os",
+        "size": 20
+      }
+    },
+    "device": {
+      "terms": {
+        "field": "ua.device",
+        "size": 10
+      }
+    }
+  }
+}
+
+# ============================================
+# 3. ANOMALY DETECTION QUERIES
+# ============================================
+
+# Detect unusual error rate (baseline comparison)
+GET /logs-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-2h"
+      }
+    }
+  },
+  "aggs": {
+    "error_rate_timeline": {
+      "date_histogram": {
+        "field": "@timestamp",
+        "fixed_interval": "5m"
+      },
+      "aggs": {
+        "total_logs": {
+          "value_count": {
+            "field": "@timestamp"
+          }
+        },
+        "error_logs": {
+          "filter": {
+            "term": {
+              "log_level": "ERROR"
+            }
+          }
+        },
+        "error_rate": {
+          "bucket_script": {
+            "buckets_path": {
+              "errors": "error_logs._count",
+              "total": "total_logs"
+            },
+            "script": "params.errors / params.total * 100"
+          }
+        }
+      }
+    }
+  }
+}
+
+# Detect IP addresses with failed authentication
+GET /logs-*/_search
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "tags": "auth_failure"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-1h"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "suspicious_ips": {
+      "terms": {
+        "field": "client_ip",
+        "size": 100,
+        "min_doc_count": 3
+      }
+    }
+  }
+}
+
+# Detect sudden traffic spikes
+GET /logs-nginx-access-*/_search
+{
+  "size": 0,
+  "query": {
+    "range": {
+      "@timestamp": {
+        "gte": "now-1h"
+      }
+    }
+  },
+  "aggs": {
+    "requests_per_minute": {
+      "date_histogram": {
+        "field": "@timestamp",
+        "fixed_interval": "1m"
+      },
+      "aggs": {
+        "derivative_requests": {
+          "derivative": {
+            "buckets_path": "_count"
+          }
+        }
+      }
+    }
+  }
+}

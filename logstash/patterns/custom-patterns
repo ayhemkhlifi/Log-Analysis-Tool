@@ -1,0 +1,42 @@
+##########################################
+# Logstash Custom Grok Patterns
+# Place this file in /usr/share/logstash/patterns/
+##########################################
+
+# Custom timestamp patterns
+CUSTOM_TIMESTAMP %{YEAR}-%{MONTHNUM}-%{MONTHDAY}[T ]%{HOUR}:?%{MINUTE}(?::?%{SECOND})?%{ISO8601_TIMEZONE}?
+
+# Application-specific patterns
+COMPONENT [A-Za-z0-9_]+
+TRANSACTION_ID [A-Z]{3}-[0-9]+
+ORDER_ID ORD-%{YEAR}-%{NUMBER}
+USER_ID [0-9]+
+
+# API patterns
+API_ENDPOINT /api/[a-zA-Z0-9/_-]+
+API_VERSION v[0-9]+
+
+# Custom log level pattern
+LOG_LEVEL (TRACE|DEBUG|INFO|WARN|WARNING|ERROR|FATAL|CRITICAL)
+
+# Java exception patterns
+JAVA_EXCEPTION [a-zA-Z0-9$.]+Exception
+JAVA_STACK_TRACE_LINE \s+at\s+%{JAVACLASS:stack_class}\.%{JAVAMETHOD:stack_method}\(%{JAVAFILE:stack_file}:%{NUMBER:stack_line}\)
+
+# Payment patterns
+PAYMENT_STATUS (success|failed|pending|declined|cancelled)
+CURRENCY_CODE [A-Z]{3}
+AMOUNT [0-9]+\.[0-9]{2}
+
+# Security patterns
+IP_BLACKLIST (?:198\.51\.100\.|203\.0\.113\.)%{IPV4}
+SUSPICIOUS_USER_AGENT (curl|wget|python-requests|scrapy|bot)
+
+# Performance patterns
+RESPONSE_TIME_MS [0-9]+ms
+MEMORY_USAGE [0-9.]+[KMGT]B
+CPU_PERCENTAGE [0-9.]+%
+
+# Database patterns
+SQL_QUERY (SELECT|INSERT|UPDATE|DELETE).+
+DB_ERROR (Deadlock|Connection refused|Timeout|Pool exhausted)

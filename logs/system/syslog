@@ -1,0 +1,44 @@
+Nov 29 08:15:23 webserver systemd[1]: Started Session 1234 of user deploy.
+Nov 29 08:15:45 webserver kernel: [12345.678901] TCP: request_sock_TCP: Possible SYN flooding on port 80. Sending cookies.
+Nov 29 08:16:12 webserver sshd[5678]: Accepted publickey for admin from 192.168.1.100 port 54321 ssh2: RSA SHA256:abc123def456
+Nov 29 08:17:01 webserver cron[9012]: (root) CMD (/usr/local/bin/backup.sh)
+Nov 29 08:17:23 webserver systemd[1]: nginx.service: Main process exited, code=exited, status=1/FAILURE
+Nov 29 08:17:24 webserver systemd[1]: nginx.service: Failed with result 'exit-code'.
+Nov 29 08:17:25 webserver systemd[1]: nginx.service: Scheduled restart job, restart counter is at 1.
+Nov 29 08:17:26 webserver systemd[1]: Started A high performance web server and a reverse proxy server.
+Nov 29 08:18:34 webserver kernel: [12456.789012] Out of memory: Kill process 12345 (java) score 850 or sacrifice child
+Nov 29 08:19:01 webserver postgres[3456]: [1-1] LOG: checkpoint starting: time
+Nov 29 08:19:23 webserver postgres[3456]: [1-2] LOG: checkpoint complete: wrote 15234 buffers (93.2%); 0 WAL file(s) added, 0 removed, 3 recycled; write=12.345 s, sync=0.234 s, total=12.678 s
+Nov 29 08:20:12 webserver sshd[5679]: Failed password for invalid user hacker from 198.51.100.23 port 45678 ssh2
+Nov 29 08:20:34 webserver sshd[5679]: Connection closed by authenticating user invalid 198.51.100.23 port 45678 [preauth]
+Nov 29 08:21:01 webserver systemd[1]: elasticsearch.service: Killing process 8901 (java) with signal SIGKILL.
+Nov 29 08:21:23 webserver systemd[1]: Started Elasticsearch.
+Nov 29 08:22:12 webserver docker[7890]: time="2025-11-29T08:22:12.345678901Z" level=warning msg="Error getting container stats" containerID=abc123
+Nov 29 08:23:01 webserver kernel: [12567.890123] EXT4-fs (sda1): mounted filesystem with ordered data mode. Opts: (null)
+Nov 29 08:23:23 webserver systemd[1]: Stopping The Apache HTTP Server...
+Nov 29 08:23:24 webserver systemd[1]: apache2.service: Succeeded.
+Nov 29 08:24:12 webserver systemd-resolved[1234]: Server returned error NXDOMAIN, mitigating potential DNS violation DVE-2018-0001
+Nov 29 08:25:01 webserver CRON[10123]: (deploy) CMD (/opt/app/cleanup.sh)
+Nov 29 08:25:23 webserver kernel: [12678.901234] usb 1-1: USB disconnect, device number 5
+Nov 29 08:26:12 webserver systemd[1]: logstash.service: Watchdog timeout (limit 3min)!
+Nov 29 08:26:13 webserver systemd[1]: logstash.service: Killing process 11234 (java) with signal SIGABRT.
+Nov 29 08:26:34 webserver systemd[1]: Started Logstash.
+Nov 29 08:27:01 webserver sshd[5680]: Received disconnect from 192.168.1.100 port 54322:11: disconnected by user
+Nov 29 08:27:23 webserver systemd[1]: Started Daily apt download activities.
+Nov 29 08:28:12 webserver kernel: [12789.012345] audit: type=1400 audit(1701246492.123:456): apparmor="DENIED" operation="open" profile="/usr/sbin/mysqld" name="/proc/sys/kernel/ngroups_max" pid=5678 comm="mysqld" requested_mask="r" denied_mask="r" fsuid=113 ouid=0
+Nov 29 08:28:34 webserver systemd[1]: Started Daily Cleanup of Temporary Directories.
+Nov 29 08:29:01 webserver postfix/smtpd[12345]: connect from unknown[198.51.100.50]
+Nov 29 08:29:23 webserver postfix/smtpd[12345]: NOQUEUE: reject: RCPT from unknown[198.51.100.50]: 554 5.7.1 Service unavailable; Client host [198.51.100.50] blocked using zen.spamhaus.org
+Nov 29 08:29:45 webserver postfix/smtpd[12345]: disconnect from unknown[198.51.100.50] ehlo=1 mail=1 rcpt=0/1 quit=1 commands=3/4
+Nov 29 08:30:12 webserver systemd[1]: Starting Rotate log files...
+Nov 29 08:30:34 webserver systemd[1]: logrotate.service: Succeeded.
+Nov 29 08:31:01 webserver kernel: [12890.123456] ata1.00: exception Emask 0x0 SAct 0x0 SErr 0x0 action 0x6 frozen
+Nov 29 08:31:23 webserver kernel: [12890.234567] ata1.00: failed command: WRITE DMA
+Nov 29 08:32:12 webserver systemd[1]: Starting Docker Application Container Engine...
+Nov 29 08:32:34 webserver dockerd[13456]: time="2025-11-29T08:32:34.567890123Z" level=info msg="API listen on /var/run/docker.sock"
+Nov 29 08:33:01 webserver systemd[1]: Started Docker Application Container Engine.
+Nov 29 08:33:23 webserver ufw[14567]: [UFW BLOCK] IN=eth0 OUT= MAC=00:11:22:33:44:55 SRC=198.51.100.23 DST=10.0.1.10 LEN=40 TOS=0x00 PREC=0x00 TTL=52 ID=54321 PROTO=TCP SPT=54321 DPT=22 WINDOW=1024 RES=0x00 SYN URGP=0
+Nov 29 08:33:45 webserver systemd[1]: Started Session 1235 of user admin.
+Nov 29 08:34:12 webserver kibana[15678]: {"type":"log","@timestamp":"2025-11-29T08:34:12Z","tags":["warning","elasticsearch","data"],"pid":15678,"message":"Unable to revive connection: http://elasticsearch:9200/"}
+Nov 29 08:34:34 webserver systemd[1]: nginx.service: Consumed 1.234s CPU time
+Nov 29 08:35:01 webserver systemd[1]: Starting Daily man-db regeneration...

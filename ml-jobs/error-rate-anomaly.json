@@ -1,0 +1,66 @@
+{
+  "description": "ML job to detect anomalous error rates across the system",
+  "analysis_config": {
+    "bucket_span": "15m",
+    "detectors": [
+      {
+        "detector_description": "High count of ERROR logs",
+        "function": "high_count",
+        "detector_index": 0
+      },
+      {
+        "detector_description": "Unusual ERROR rate by component",
+        "function": "high_count",
+        "partition_field_name": "component",
+        "detector_index": 1
+      },
+      {
+        "detector_description": "Rare ERROR messages",
+        "function": "rare",
+        "by_field_name": "error_message.keyword",
+        "detector_index": 2
+      }
+    ],
+    "influencers": [
+      "component",
+      "hostname",
+      "environment"
+    ]
+  },
+  "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+  },
+  "analysis_limits": {
+    "model_memory_limit": "512mb",
+    "categorization_examples_limit": 4
+  },
+  "model_plot_config": {
+    "enabled": true,
+    "annotations_enabled": true
+  },
+  "datafeed_config": {
+    "datafeed_id": "datafeed-error-rate-anomaly",
+    "indices": [
+      "logs-*"
+    ],
+    "query": {
+      "bool": {
+        "filter": [
+          {
+            "term": {
+              "log_level": "ERROR"
+            }
+          }
+        ]
+      }
+    },
+    "scroll_size": 1000,
+    "frequency": "5m",
+    "query_delay": "60s"
+  },
+  "custom_settings": {
+    "created_by": "elk-log-analysis-system",
+    "job_type": "error_detection"
+  }
+}

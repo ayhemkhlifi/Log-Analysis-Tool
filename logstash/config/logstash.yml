@@ -1,0 +1,72 @@
+# Logstash Settings Configuration
+# https://www.elastic.co/guide/en/logstash/current/logstash-settings-file.html
+
+# ------------ Node identity ------------
+node.name: logstash-01
+
+# ------------ Data path ----------
+path.data: /usr/share/logstash/data
+
+# ------------ Pipeline Settings ----------
+# Number of workers (parallel execution threads)
+# Default: number of CPU cores
+pipeline.workers: 4
+
+# Batch size for pipeline processing
+# Larger batches improve throughput but increase latency
+pipeline.batch.size: 125
+
+# Batch delay in milliseconds
+# Maximum time to wait for a full batch
+pipeline.batch.delay: 50
+
+# Enable persistent queue for reliability
+# Prevents data loss during Logstash restarts
+queue.type: persisted
+queue.max_bytes: 1gb
+queue.checkpoint.writes: 1024
+
+# ------------ Pipeline Configuration ----------
+# Path to pipeline configurations
+path.config: /usr/share/logstash/pipeline
+
+# Enable automatic config reload
+config.reload.automatic: true
+config.reload.interval: 3s
+
+# ------------ Module Settings ----------
+# Load modules at startup
+# modules:
+#   - name: netflow
+#     var.input.tcp.port: 2055
+
+# ------------ HTTP API Settings ----------
+# HTTP API endpoint for metrics and monitoring
+http.host: "0.0.0.0"
+http.port: 9600
+
+# ------------ Log Settings ----------
+# Log level: trace, debug, info, warn, error, fatal
+log.level: info
+
+# Path to log file
+path.logs: /usr/share/logstash/logs
+
+# Log format: json or plain
+log.format: json
+
+# ------------ Monitoring Settings ----------
+# Enable monitoring for X-Pack
+# xpack.monitoring.enabled: true
+# xpack.monitoring.elasticsearch.hosts: ["http://elasticsearch:9200"]
+# xpack.monitoring.elasticsearch.username: elastic
+# xpack.monitoring.elasticsearch.password: changeme
+
+# ------------ Dead Letter Queue ----------
+# Enable DLQ for failed events
+dead_letter_queue.enable: true
+dead_letter_queue.max_bytes: 1gb
+
+# ------------ Performance Tuning ----------
+# JVM options should be set in jvm.options file
+# Recommended: Set Xms and Xmx to 50% of available RAM (max 8GB)

@@ -1,0 +1,17 @@
+{
+  "name": "Webhook Notification",
+  "actionTypeId": ".webhook",
+  "config": {
+    "url": "https://your-webhook-endpoint.com/alerts",
+    "method": "post",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer YOUR_TOKEN"
+    },
+    "hasAuth": true
+  },
+  "secrets": {
+    "user": "api-user",
+    "password": "api-password"
+  }
+}

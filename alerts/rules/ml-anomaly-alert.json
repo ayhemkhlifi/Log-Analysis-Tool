@@ -1,0 +1,40 @@
+{
+  "name": "ML Anomaly Detection Alert",
+  "tags": ["ml", "anomaly", "critical"],
+  "enabled": true,
+  "throttle": "30m",
+  "schedule": {
+    "interval": "5m"
+  },
+  "params": {
+    "jobIds": [
+      "error-rate-anomaly",
+      "response-time-anomaly",
+      "unusual-access-pattern",
+      "auth-failure-anomaly"
+    ],
+    "anomalyScoreThreshold": 75,
+    "lookbackInterval": "15m"
+  },
+  "rule_type_id": ".ml-anomaly-detection",
+  "consumer": "alerts",
+  "actions": [
+    {
+      "group": "anomaly_score_match",
+      "id": "email-action",
+      "params": {
+        "to": ["ml-ops@example.com", "devops@example.com"],
+        "subject": "ML ANOMALY DETECTED: {{context.jobName}} - Score: {{context.anomalyScore}}",
+        "message": "Machine Learning Anomaly Detected\n\nDetails:\n- Job Name: {{context.jobName}}\n- Anomaly Score: {{context.anomalyScore}}\n- Threshold: {{params.anomalyScoreThreshold}}\n- Timestamp: {{context.timestamp}}\n- Typical Value: {{context.typicalValue}}\n- Actual Value: {{context.actualValue}}\n\nDescription:\n{{context.anomalyDescription}}\n\nInfluencers:\n{{context.topInfluencers}}\n\nRecommendation:\nInvestigate the anomaly and determine if action is needed.\n\nView ML Job: http://localhost:5601/app/ml/jobs\nView Anomaly Explorer: http://localhost:5601/app/ml/explorer"
+      }
+    },
+    {
+      "group": "anomaly_score_match",
+      "id": "slack-action",
+      "params": {
+        "message": ":robot_face: *ML ANOMALY DETECTED*\n\n*Job:* {{context.jobName}}\n*Anomaly Score:* {{context.anomalyScore}}/100\n*Severity:* {{context.severity}}\n*Time:* {{context.timestamp}}\n\n*Typical:* {{context.typicalValue}}\n*Actual:* {{context.actualValue}}\n\n<http://localhost:5601/app/ml/explorer|View in ML Explorer>"
+      }
+    }
+  ],
+  "notify_when": "onActiveAlert"
+}

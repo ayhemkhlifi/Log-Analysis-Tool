@@ -1,0 +1,86 @@
+{
+  "description": "ML job to detect authentication failures and brute force attacks",
+  "analysis_config": {
+    "bucket_span": "5m",
+    "detectors": [
+      {
+        "detector_description": "High count of auth failures",
+        "function": "high_count",
+        "detector_index": 0
+      },
+      {
+        "detector_description": "Auth failures by IP",
+        "function": "high_count",
+        "partition_field_name": "client_ip",
+        "detector_index": 1
+      },
+      {
+        "detector_description": "Rare user agents in auth failures",
+        "function": "rare",
+        "by_field_name": "user_agent.keyword",
+        "detector_index": 2
+      }
+    ],
+    "influencers": [
+      "client_ip",
+      "user_agent",
+      "request_path"
+    ]
+  },
+  "data_description": {
+    "time_field": "@timestamp",
+    "time_format": "epoch_ms"
+  },
+  "analysis_limits": {
+    "model_memory_limit": "256mb"
+  },
+  "model_plot_config": {
+    "enabled": true,
+    "annotations_enabled": true
+  },
+  "datafeed_config": {
+    "datafeed_id": "datafeed-auth-failure-anomaly",
+    "indices": [
+      "logs-*"
+    ],
+    "query": {
+      "bool": {
+        "should": [
+          {
+            "match": {
+              "tags": "auth_failure"
+            }
+          },
+          {
+            "bool": {
+              "must": [
+                {
+                  "term": {
+                    "component": "AuthService"
+                  }
+                },
+                {
+                  "term": {
+                    "log_level": "ERROR"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "range": {
+              "response_code": {
+                "gte": 401,
+                "lte": 403
+              }
+            }
+          }
+        ],
+        "minimum_should_match": 1
+      }
+    },
+    "scroll_size": 1000,
+    "frequency": "2m",
+    "query_delay": "30s"
+  }
+}

@@ -1,0 +1,210 @@
+# Filebeat Configuration for ELK Log Analysis System
+# https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-reference-yml.html
+
+###################### Filebeat Configuration ######################
+
+# ============================== Filebeat inputs ===============================
+filebeat.inputs:
+
+# --------- Application Logs ---------
+- type: log
+  enabled: true
+  paths:
+    - /var/log/app/*.log
+    - /logs/application/*.log
+  fields:
+    type: application
+    environment: production
+  fields_under_root: true
+  # Multiline pattern for Java stack traces
+  multiline.type: pattern
+  multiline.pattern: '^[[:space:]]+(at|\.{3})\b|^Caused by:'
+  multiline.negate: false
+  multiline.match: after
+  # Exclude certain patterns
+  exclude_lines: ['^DBG', '^TRACE']
+  # Include only certain lines (optional)
+  # include_lines: ['^ERR', '^WARN']
+
+# --------- Nginx Access Logs ---------
+- type: log
+  enabled: true
+  paths:
+    - /var/log/nginx/access.log
+    - /logs/nginx/access.log
+  fields:
+    type: nginx_access
+    environment: production
+  fields_under_root: true
+
+# --------- Nginx Error Logs ---------
+- type: log
+  enabled: true
+  paths:
+    - /var/log/nginx/error.log
+    - /logs/nginx/error.log
+  fields:
+    type: nginx_error
+    environment: production
+  fields_under_root: true
+  multiline.type: pattern
+  multiline.pattern: '^\d{4}/\d{2}/\d{2}'
+  multiline.negate: true
+  multiline.match: after
+
+# --------- System Logs (Syslog) ---------
+- type: log
+  enabled: true
+  paths:
+    - /var/log/syslog
+    - /var/log/messages
+    - /logs/system/syslog
+  fields:
+    type: syslog
+    environment: production
+  fields_under_root: true
+
+# --------- Application Error Logs ---------
+- type: log
+  enabled: true
+  paths:
+    - /var/log/app/error.log
+    - /logs/errors/*.log
+  fields:
+    type: error
+    environment: production
+  fields_under_root: true
+  # Multiline pattern for stack traces
+  multiline.type: pattern
+  multiline.pattern: '^\['
+  multiline.negate: true
+  multiline.match: after
+
+# ============================== Filebeat modules ==============================
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+# ======================== Elasticsearch Output (Alternative) =================
+# output.elasticsearch:
+#   hosts: ["elasticsearch:9200"]
+#   indices:
+#     - index: "logs-application-%{+yyyy.MM.dd}"
+#       when.equals:
+#         type: "application"
+#     - index: "logs-nginx-access-%{+yyyy.MM.dd}"
+#       when.equals:
+#         type: "nginx_access"
+#     - index: "logs-nginx-error-%{+yyyy.MM.dd}"
+#       when.equals:
+#         type: "nginx_error"
+#     - index: "logs-system-%{+yyyy.MM.dd}"
+#       when.equals:
+#         type: "syslog"
+#     - index: "logs-errors-%{+yyyy.MM.dd}"
+#       when.equals:
+#         type: "error"
+
+# =============================== Logstash Output ===============================
+output.logstash:
+  hosts: ["logstash:5044"]
+  # Enable load balancing if multiple Logstash instances
+  loadbalance: true
+  # Enable compression to reduce network traffic
+  compression_level: 3
+  # Timeout settings
+  timeout: 30
+  # Bulk settings
+  bulk_max_size: 2048
+  # Slow log threshold
+  slow_start: true
+
+# ================================== General ===================================
+# Name of the shipper (default is hostname)
+name: filebeat-docker
+
+# Tags to include in all events
+tags: ["production", "docker"]
+
+# Optional fields to add to events
+fields:
+  datacenter: "us-east-1"
+  # environment: "production"
+
+# =============================== Processors ===================================
+processors:
+  # Add host information
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+      netinfo.enabled: true
+      cache.ttl: 5m
+      geo:
+        name: dc-location
+        location: "40.7128, -74.0060"  # New York coordinates
+        continent_name: "North America"
+        country_iso_code: "US"
+  
+  # Add cloud metadata (if running in cloud)
+  - add_cloud_metadata: ~
+  
+  # Add Docker metadata
+  - add_docker_metadata:
+      host: "unix:///var/run/docker.sock"
+  
+  # Add Kubernetes metadata (if applicable)
+  # - add_kubernetes_metadata:
+  #     host: ${NODE_NAME}
+  #     indexers:
+  #     - ip_port:
+  #     matchers:
+  #     - fields:
+  #         lookup_fields: ["metricset.host"]
+  
+  # Drop empty events
+  - drop_event:
+      when:
+        equals:
+          message: ""
+  
+  # Rename fields
+  - rename:
+      fields:
+        - from: "message"
+          to: "log_message"
+      ignore_missing: true
+      fail_on_error: false
+
+# ================================ Logging =====================================
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644
+
+# Logging format (json or default)
+logging.json: false
+
+# ================================ Monitoring ==================================
+# Enable monitoring (sends metrics to Elasticsearch)
+# monitoring.enabled: true
+# monitoring.elasticsearch:
+#   hosts: ["elasticsearch:9200"]
+
+# ================================ HTTP Endpoint ================================
+# Enable HTTP endpoint for health checks and metrics
+http.enabled: true
+http.host: "0.0.0.0"
+http.port: 5066
+
+# ================================ Instrumentation ==============================
+# Enable instrumentation for APM
+# instrumentation:
+#   enabled: false
+
+# ================================== X-Pack =====================================
+# X-Pack Monitoring
+# xpack.monitoring.enabled: true
+# xpack.monitoring.elasticsearch:
+#   hosts: ["elasticsearch:9200"]

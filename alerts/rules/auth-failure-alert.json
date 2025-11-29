@@ -1,0 +1,75 @@
+{
+  "name": "Failed Authentication Attempts Alert",
+  "tags": ["security", "authentication"],
+  "enabled": true,
+  "throttle": "15m",
+  "schedule": {
+    "interval": "1m"
+  },
+  "params": {
+    "threshold": 5,
+    "timeWindow": "5m",
+    "index": "logs-*",
+    "timeField": "@timestamp"
+  },
+  "rule_type_id": ".index-threshold",
+  "consumer": "alerts",
+  "actions": [
+    {
+      "group": "threshold met",
+      "id": "email-action",
+      "params": {
+        "to": ["security-team@example.com", "ops-team@example.com"],
+        "subject": "SECURITY ALERT: Multiple Failed Auth Attempts - {{context.value}} attempts",
+        "message": "Security Alert: Multiple Failed Authentication Attempts\n\nDetails:\n- Failed attempts: {{context.value}}\n- Threshold: {{params.threshold}}\n- Time window: {{params.timeWindow}}\n- Timestamp: {{context.date}}\n\nSuspicious IPs:\n{{context.suspicious_ips}}\n\nAction Required:\n- Review authentication logs\n- Check for brute force patterns\n- Consider IP blocking\n\nView security logs: http://localhost:5601/app/discover"
+      }
+    },
+    {
+      "group": "threshold met",
+      "id": "slack-action",
+      "params": {
+        "message": ":shield: *SECURITY ALERT: Failed Authentication Attempts*\n\n*Failed Attempts:* {{context.value}}\n*Threshold:* {{params.threshold}}\n*Time Window:* {{params.timeWindow}}\n*Time:* {{context.date}}\n\n*Action Required:* Review authentication logs immediately\n\n<http://localhost:5601/app/discover|View Logs>"
+      }
+    }
+  ],
+  "notify_when": "onActionGroupChange",
+  "conditions": {
+    "threshold": {
+      "query": {
+        "bool": {
+          "should": [
+            {
+              "match": {
+                "tags": "auth_failure"
+              }
+            },
+            {
+              "range": {
+                "response_code": {
+                  "gte": 401,
+                  "lte": 403
+                }
+              }
+            }
+          ],
+          "minimum_should_match": 1,
+          "filter": [
+            {
+              "range": {
+                "@timestamp": {
+                  "gte": "now-5m"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "aggType": "count",
+      "groupBy": "top",
+      "termField": "client_ip",
+      "termSize": 10,
+      "thresholdComparator": ">",
+      "threshold": [5]
+    }
+  }
+}

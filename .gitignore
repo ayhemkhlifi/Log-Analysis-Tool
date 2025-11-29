@@ -1,0 +1,70 @@
+# Docker
+.env
+docker-compose.override.yml
+
+# Logs
+logs/**/*.log
+!logs/**/.gitkeep
+
+# Elasticsearch data
+elasticsearch/data/*
+!elasticsearch/data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+*.egg-info/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backups
+*.bak
+backup/
+*.tar.gz
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Logstash
+logstash/data/*
+!logstash/data/.gitkeep
+
+# Kibana
+kibana/data/*
+!kibana/data/.gitkeep
+
+# Filebeat
+filebeat/data/*
+!filebeat/data/.gitkeep
+
+# Node modules (if any)
+node_modules/
+
+# Build artifacts
+dist/
+build/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentation builds
+docs/_build/

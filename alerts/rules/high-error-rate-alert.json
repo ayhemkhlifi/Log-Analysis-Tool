@@ -1,0 +1,63 @@
+{
+  "name": "High Error Rate Alert",
+  "tags": ["errors", "critical"],
+  "enabled": true,
+  "throttle": "5m",
+  "schedule": {
+    "interval": "1m"
+  },
+  "params": {
+    "threshold": 50,
+    "timeWindow": "5m",
+    "index": "logs-*",
+    "timeField": "@timestamp"
+  },
+  "rule_type_id": ".index-threshold",
+  "consumer": "alerts",
+  "actions": [
+    {
+      "group": "threshold met",
+      "id": "email-action",
+      "params": {
+        "to": ["ops-team@example.com", "devops@example.com"],
+        "subject": "CRITICAL: High Error Rate Detected - {{context.value}} errors in {{params.timeWindow}}",
+        "message": "Alert: High Error Rate\n\nDetails:\n- Error count: {{context.value}}\n- Threshold: {{params.threshold}}\n- Time window: {{params.timeWindow}}\n- Timestamp: {{context.date}}\n\nTop affected components:\n{{context.top_components}}\n\nPlease investigate immediately.\n\nView logs: http://localhost:5601/app/discover"
+      }
+    },
+    {
+      "group": "threshold met",
+      "id": "slack-action",
+      "params": {
+        "message": ":rotating_light: *CRITICAL ALERT: High Error Rate*\n\n*Error Count:* {{context.value}}\n*Threshold:* {{params.threshold}}\n*Time Window:* {{params.timeWindow}}\n*Time:* {{context.date}}\n\n<http://localhost:5601/app/discover|View in Kibana>"
+      }
+    }
+  ],
+  "notify_when": "onActionGroupChange",
+  "conditions": {
+    "threshold": {
+      "query": {
+        "bool": {
+          "filter": [
+            {
+              "term": {
+                "log_level": "ERROR"
+              }
+            },
+            {
+              "range": {
+                "@timestamp": {
+                  "gte": "now-5m"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "aggType": "count",
+      "groupBy": "all",
+      "termSize": 5,
+      "thresholdComparator": ">",
+      "threshold": [50]
+    }
+  }
+}

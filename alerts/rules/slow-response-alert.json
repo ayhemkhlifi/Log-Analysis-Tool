@@ -1,0 +1,63 @@
+{
+  "name": "API Response Time Alert",
+  "tags": ["performance", "api"],
+  "enabled": true,
+  "throttle": "10m",
+  "schedule": {
+    "interval": "2m"
+  },
+  "params": {
+    "threshold": 2.0,
+    "timeWindow": "10m",
+    "index": "logs-nginx-access-*",
+    "timeField": "@timestamp"
+  },
+  "rule_type_id": ".index-threshold",
+  "consumer": "alerts",
+  "actions": [
+    {
+      "group": "threshold met",
+      "id": "email-action",
+      "params": {
+        "to": ["performance-team@example.com"],
+        "subject": "WARNING: Slow API Response Time - Avg {{context.value}}s",
+        "message": "Alert: Slow API Response Time\n\nDetails:\n- Average response time: {{context.value}}s\n- Threshold: {{params.threshold}}s\n- Time window: {{params.timeWindow}}\n- Timestamp: {{context.date}}\n\nSlowest endpoints:\n{{context.slow_endpoints}}\n\nPlease investigate performance degradation.\n\nView metrics: http://localhost:5601/app/dashboards"
+      }
+    },
+    {
+      "group": "threshold met",
+      "id": "slack-action",
+      "params": {
+        "message": ":warning: *Performance Alert: Slow API Response*\n\n*Avg Response Time:* {{context.value}}s\n*Threshold:* {{params.threshold}}s\n*Time Window:* {{params.timeWindow}}\n\n<http://localhost:5601/app/dashboards|View Dashboard>"
+      }
+    }
+  ],
+  "notify_when": "onActionGroupChange",
+  "conditions": {
+    "threshold": {
+      "query": {
+        "bool": {
+          "filter": [
+            {
+              "exists": {
+                "field": "response_time"
+              }
+            },
+            {
+              "range": {
+                "@timestamp": {
+                  "gte": "now-10m"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "aggType": "avg",
+      "aggField": "response_time",
+      "groupBy": "all",
+      "thresholdComparator": ">",
+      "threshold": [2.0]
+    }
+  }
+}

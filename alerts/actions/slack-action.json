@@ -1,0 +1,8 @@
+{
+  "name": "Slack Notification",
+  "actionTypeId": ".slack",
+  "config": {
+    "webhookUrl": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+  },
+  "secrets": {}
+}

@@ -1,0 +1,55 @@
+# Elasticsearch Configuration
+# https://www.elastic.co/guide/en/elasticsearch/reference/current/settings.html
+
+# ======================== Elasticsearch Configuration =========================
+
+# ---------------------------------- Cluster -----------------------------------
+cluster.name: elk-log-analysis
+cluster.initial_master_nodes: ["es01"]
+
+# ------------------------------------ Node ------------------------------------
+node.name: es01
+node.roles: [ master, data, ingest ]
+
+# ----------------------------------- Paths ------------------------------------
+path.data: /usr/share/elasticsearch/data
+path.logs: /usr/share/elasticsearch/logs
+
+# ----------------------------------- Memory -----------------------------------
+bootstrap.memory_lock: false
+
+# ---------------------------------- Network -----------------------------------
+network.host: 0.0.0.0
+http.port: 9200
+transport.port: 9300
+
+# --------------------------------- Discovery ----------------------------------
+discovery.type: single-node
+# For multi-node cluster, use:
+# discovery.seed_hosts: ["es01", "es02", "es03"]
+
+# ---------------------------------- Security ----------------------------------
+xpack.security.enabled: false
+# Enable security in production:
+# xpack.security.enabled: true
+# xpack.security.transport.ssl.enabled: true
+# xpack.security.http.ssl.enabled: true
+
+# ---------------------------------- License -----------------------------------
+xpack.license.self_generated.type: basic
+
+# ---------------------------------- Monitoring --------------------------------
+xpack.monitoring.collection.enabled: true
+
+# --------------------------------- X-Pack ML ----------------------------------
+xpack.ml.enabled: true
+xpack.ml.max_open_jobs: 20
+
+# ---------------------------------- Index Settings ----------------------------
+action.auto_create_index: true
+action.destructive_requires_name: true
+
+# ---------------------------------- Performance -------------------------------
+indices.memory.index_buffer_size: 10%
+indices.queries.cache.size: 10%
+thread_pool.write.queue_size: 1000
